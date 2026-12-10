@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060d1d">
+<title>Validação Inteligente de Procurações · Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1a36;--navy2:#13284f;--deep:#060d1d;--gold:#c9a96e;--gold2:#8a6a2f;--cream:#ede8dd;--off:#f6f4ef;--ink:#16213e;--mut:#5b6678;
+--ok:#2e7d58;--okbg:#e3f1e9;--no:#9c3434;--nobg:#f7e4e4;--rev:#94661a;--revbg:#f6ecd8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--off);color:var(--ink)}
+button,input{font-family:inherit}
+/* No computador: moldura de celular */
+@media (min-width:600px){
+ body{background:#e9e4d8;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+ #app{width:390px;height:min(844px,calc(100vh - 48px));border-radius:46px;box-shadow:0 30px 70px rgba(11,26,54,.3),0 0 0 12px #0a0f1a;overflow:hidden}
+}
+#app{position:relative;display:flex;flex-direction:column;height:100dvh;background:var(--off);overflow:hidden}
+@media (min-width:600px){#app{height:min(844px,calc(100vh - 48px))}}
+header{flex:none;background:var(--deep);padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.08)}
+.logo{flex:none;width:38px;height:38px;border:1.5px solid var(--gold);border-radius:9px;display:grid;place-items:center}
+.bn{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:16px;line-height:1.1;color:#fff}
+.bn small{display:block;font-family:Manrope;font-size:8px;font-weight:700;letter-spacing:.09em;color:var(--gold);margin-top:3px}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+nav{flex:none;display:flex;background:var(--deep);border-top:1px solid rgba(255,255,255,.08);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;padding:10px 0 11px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#7f8aa0;cursor:pointer}
+nav button.on{color:var(--gold)}
+.scr{display:none;min-height:100%;animation:f .25s ease}
+.scr.on{display:block}
+@keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Início */
+.hero{background:radial-gradient(120% 80% at 50% 25%,#0f2147 0%,#081327 75%);color:#fff;text-align:center;padding:22px 22px 30px;min-height:100%}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.1em;color:#e6d3a8;border:1.3px solid var(--gold);border-radius:6px;padding:6px 12px}
+.ey{margin-top:26px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:8.5px;font-weight:800;letter-spacing:.07em;color:var(--gold)}
+.ey i{width:12px;height:1.3px;background:var(--gold)}
+.hero h1{margin:16px 0 0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:35px;line-height:1.06;color:#fbf8f2}
+.hero h1 em{display:block;margin-top:4px;font-weight:500;color:#d9bf8a;font-size:38px}
+.hero p{margin:16px auto 0;max-width:330px;font-size:13.5px;line-height:1.6;color:#b7c2d6}
+.cta{display:block;width:100%;margin-top:26px;background:var(--gold);color:var(--navy);border:0;border-radius:12px;padding:15px;font-size:15px;font-weight:800;cursor:pointer}
+.cta2{display:block;width:100%;margin-top:10px;background:none;border:1.3px solid rgba(201,169,110,.6);color:#e6d3a8;border-radius:12px;padding:14px;font-size:14px;font-weight:700;cursor:pointer}
+.note{margin-top:22px;font-size:11px;color:#7f8aa0;line-height:1.5}
+/* Telas internas */
+.pad{padding:18px 18px 28px}
+.ph{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:27px;color:var(--ink);margin:2px 0 2px;line-height:1.1}
+.psub{font-size:13px;color:var(--mut);line-height:1.5}
+.lbl{font-size:12.5px;font-weight:700;color:var(--ink);margin:18px 0 7px}
+.up{display:block;border:2px dashed #c9b991;border-radius:14px;background:#fffdf8;padding:18px;text-align:center;cursor:pointer}
+.up b{display:block;font-size:14px;margin-top:6px}.up span{font-size:12px;color:var(--mut)}
+.file{display:flex;align-items:center;gap:10px;border:1.5px solid var(--ok);background:var(--okbg);border-radius:14px;padding:12px}
+.file .n{font-size:13px;font-weight:700;word-break:break-all}.file .s{font-size:11.5px;color:var(--mut)}
+.file button{margin-left:auto;flex:none;background:none;border:0;color:var(--mut);font-size:12px;font-weight:700;text-decoration:underline;cursor:pointer}
+.inp{width:100%;border:1.5px solid #ddd6c8;border-radius:11px;background:#fff;padding:12px;font-size:15px;color:var(--ink);outline:none}
+.inp:focus{border-color:var(--gold)}
+.inp.bad{border-color:var(--no)}.inp.good{border-color:var(--ok)}
+.msg{font-size:12px;margin-top:6px;min-height:16px}.msg.bad{color:var(--no)}.msg.good{color:var(--ok)}
+.btn{display:block;width:100%;margin-top:14px;border-radius:12px;padding:14px;text-align:center;font-size:15px;font-weight:800;border:0;cursor:pointer}
+.btn.pri{background:var(--navy);color:#fff;box-shadow:0 6px 14px rgba(11,26,54,.25)}
+.btn.pri:disabled{background:#d9dde4;color:#98a1ae;box-shadow:none;cursor:default}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.two{display:flex;gap:8px}.two .btn{flex:1;font-size:13.5px;padding:13px 6px}
+.sc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid #e6e0d4;border-radius:14px;padding:14px;margin-top:10px;cursor:pointer}
+.sc .d{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.sc b{display:block;font-size:14px}.sc span{font-size:12px;color:var(--mut)}
+.bar{height:9px;border-radius:9px;background:#e3ded3;margin:18px 0 18px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px;transition:width .5s ease}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #e8e3d8;font-size:14px;font-weight:600;color:#a3abb8}
+.steps .d{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:800;border:2px solid #cfd4dc}
+.steps li.at{color:var(--gold2)}.steps li.at .d{background:var(--gold);border-color:var(--gold);color:var(--navy)}
+.steps li.ok{color:var(--ink)}.steps li.ok .d{background:var(--ok);border-color:var(--ok);color:#fff}
+.res{border-radius:16px;padding:18px;text-align:center}
+.res .ico{width:56px;height:56px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}
+.res .st{font-size:16px;font-weight:800;letter-spacing:.1em}
+.res p{margin:6px 0 0;font-size:13px;line-height:1.45}
+.r-ok{background:var(--okbg)}.r-ok .ico{background:var(--ok)}.r-ok .st{color:var(--ok)}
+.r-no{background:var(--nobg)}.r-no .ico{background:var(--no)}.r-no .st{color:var(--no)}
+.r-rev{background:var(--revbg)}.r-rev .ico{background:var(--rev)}.r-rev .st{color:var(--rev)}
+.card{background:#fff;border:1px solid #e6e0d4;border-radius:13px;padding:10px 13px;margin-top:12px}
+.ct{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--gold2);margin-bottom:4px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid #f0ece4;font-size:12.5px}
+.row:last-child{border-bottom:0}.row span{color:var(--mut);flex:none}.row b{text-align:right}.row b.bad{color:var(--no)}
+.rule{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #f0ece4;font-size:12.5px;line-height:1.4}
+.rule:last-child{border-bottom:0}.rule i{flex:none;font-style:normal;font-weight:800;width:18px;text-align:center}
+.rule.ok i{color:var(--ok)}.rule.no i{color:var(--no)}.rule.rv i{color:var(--rev)}
+.why{border-left:4px solid var(--no);background:#fff;border-radius:10px;padding:11px 13px;margin-top:12px;font-size:13px;line-height:1.5}
+.why .ct{color:var(--no)}.why.r{border-left-color:var(--rev)}.why.r .ct{color:var(--rev)}
+.hi{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:#fff;border:1px solid #e6e0d4;border-radius:13px;padding:12px;margin-top:9px;cursor:pointer}
+.hi .t{flex:1;min-width:0}.hi .n{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .s{display:block;font-size:11px;color:var(--mut)}
+.pill{font-size:10px;font-weight:800;letter-spacing:.05em;padding:4px 8px;border-radius:20px;flex:none}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-no{background:var(--nobg);color:var(--no)}.p-rev{background:var(--revbg);color:var(--rev)}
+.empty{margin-top:18px;text-align:center;font-size:13px;color:var(--mut);background:#fff;border:1px dashed #d4c7a8;border-radius:12px;padding:20px}
+.foot{margin-top:22px;font-size:11px;color:var(--mut);text-align:center;line-height:1.5}
+.link{background:none;border:0;color:var(--gold2);font-weight:700;font-size:12px;text-decoration:underline;cursor:pointer;padding:0}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="logo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#c9a96e" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M8 21h8M5 8h14M12 3l-1.5 2h3z"/><path d="M5 8l-2.5 6a3 3 0 0 0 5 0z"/><path d="M19 8l-2.5 6a3 3 0 0 0 5 0z"/></svg></div>
+ <div class="bn">Tribunal de Justiça<br>de Pernambuco<small>VALIDAÇÃO INTELIGENTE DE PROCURAÇÕES</small></div>
+</header>
+<main id="main">
+
+<!-- INÍCIO -->
+<section class="scr on" id="inicio"><div class="hero">
+ <span class="badge">PROTÓTIPO NAVEGÁVEL</span>
+ <div class="ey"><i></i>SERVIÇOS DIGITAIS TJPE • INTELIGÊNCIA ARTIFICIAL<i></i></div>
+ <h1>Validação Inteligente de Procurações<em>Ad Judicia</em></h1>
+ <p>Leitura automatizada via OCR e conferência de poderes outorgados, assinatura, habilitação na OAB e vigência da procuração, com parecer imediato.</p>
+ <button class="cta" data-go="validar">Validar procuração</button>
+ <button class="cta2" data-go="demo">Ver demonstração</button>
+ <div class="note">Protótipo de apresentação · Residência Tecnológica CESAR School × Porto Digital.<br>Os resultados são simulados; nenhum arquivo sai do seu celular.</div>
+</div></section>
+
+<!-- DEMONSTRAÇÃO -->
+<section class="scr" id="demo"><div class="pad">
+ <div class="ph">Demonstração</div>
+ <div class="psub">Escolha uma procuração de exemplo e veja como o sistema responde em cada caso.</div>
+ <button class="sc" data-cen="ok"><span class="d" style="background:var(--ok)">1</span><span><b>Procuração válida</b><span>Tudo em ordem → aprovado</span></span></button>
+ <button class="sc" data-cen="no"><span class="d" style="background:var(--no)">2</span><span><b>Procuração vencida</b><span>Prazo expirado → reprovado</span></span></button>
+ <button class="sc" data-cen="rev"><span class="d" style="background:var(--rev)">3</span><span><b>Foto ilegível</b><span>Leitura insegura → revisão manual</span></span></button>
+ <div class="foot">Ou envie o seu próprio arquivo em <button class="link" data-go="validar">Validador</button>.</div>
+</div></section>
+
+<!-- VALIDADOR -->
+<section class="scr" id="validar"><div class="pad">
+ <div class="ph">Validar procuração</div>
+ <div class="psub">Envie a procuração e receba o parecer na hora.</div>
+ <div class="lbl">1. Documento</div>
+ <label class="up" id="upBox"><input type="file" id="arq" accept="application/pdf,image/png,image/jpeg" hidden>
+  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#8a6a2f" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+  <b>Toque para fotografar ou escolher o arquivo</b><span>PDF, JPG ou PNG · até 25 MB</span></label>
+ <div class="file" id="fileBox" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2e7d58" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+  <div><div class="n" id="fName"></div><div class="s" id="fSize"></div></div><button id="fTroca">Trocar</button></div>
+ <div class="msg bad" id="fMsg"></div>
+ <div class="lbl">2. Nº do processo (opcional)</div>
+ <input class="inp" id="cnj" inputmode="numeric" placeholder="0000000-00.0000.8.17.0000" maxlength="25" autocomplete="off">
+ <div class="msg" id="cnjMsg">Formato CNJ. O dígito verificador é conferido na hora.</div>
+ <button class="btn pri" id="go" disabled>Validar procuração</button>
+</div></section>
+
+<!-- ANÁLISE -->
+<section class="scr" id="analise"><div class="pad">
+ <div class="ph">Analisando sua procuração</div>
+ <div class="psub" id="aName"></div>
+ <div class="bar"><div id="aBar"></div></div>
+ <ul class="steps" id="aSteps">
+  <li><span class="d">1</span>Enviando documento</li>
+  <li><span class="d">2</span>Tratando a imagem</li>
+  <li><span class="d">3</span>Lendo o texto (OCR)</li>
+  <li><span class="d">4</span>Interpretando os dados</li>
+  <li><span class="d">5</span>Aplicando as 10 regras do TJPE</li>
+ </ul>
+</div></section>
+
+<!-- RESULTADO -->
+<section class="scr" id="resultado"><div class="pad" id="resBox"></div></section>
+
+<!-- AUDITORIA -->
+<section class="scr" id="historico"><div class="pad">
+ <div class="ph">Histórico de auditoria</div>
+ <div class="psub">Cada validação fica registrada, com data, hora e parecer.</div>
+ <div id="hList"></div>
+ <button class="btn pri" data-go="validar" style="margin-top:16px">Nova validação</button>
+ <div class="foot"><button class="link" id="limpar">Limpar histórico deste aparelho</button></div>
+</div></section>
+</main>
+
+<nav>
+ <button data-go="demo" data-tab="demo"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/><path d="m10 14 11-11M15 3h6v6"/></svg>Demonstração</button>
+ <button data-go="validar" data-tab="validar"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Validador</button>
+ <button data-go="historico" data-tab="historico"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Auditoria</button>
+</nav>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TAB={inicio:null,demo:'demo',validar:'validar',analise:'validar',resultado:'validar',historico:'historico'};
+function go(id,push=true){
+ document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===TAB[id]));
+ $('main').scrollTop=0;
+ if(id==='historico')renderHist();
+ if(push)history.pushState({id},'','#'+id);
+}
+addEventListener('popstate',e=>go((e.state&&e.state.id)||'inicio',false));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go);}
+ const c=e.target.closest('[data-cen]');if(c)start(c.dataset.cen,null,null);});
+
+/* Arquivo */
+let arquivo=null;
+$('arq').addEventListener('change',()=>{const f=$('arq').files[0];$('fMsg').textContent='';
+ if(!f)return;
+ const okTipo=/pdf|png|jpe?g/i.test(f.type)||/\.(pdf|png|jpe?g)$/i.test(f.name);
+ if(!okTipo){$('fMsg').textContent='Formato não aceito. Envie PDF, JPG ou PNG.';$('arq').value='';return;}
+ if(f.size>25*1024*1024){$('fMsg').textContent='Arquivo maior que 25 MB.';$('arq').value='';return;}
+ arquivo=f;$('fName').textContent=f.name;$('fSize').textContent=tam(f.size)+' · pronto para enviar';
+ $('upBox').hidden=true;$('fileBox').hidden=false;check();});
+$('fTroca').onclick=()=>{arquivo=null;$('arq').value='';$('upBox').hidden=false;$('fileBox').hidden=true;check();};
+const tam=b=>b<1024?b+' B':b<1048576?(b/1024).toFixed(1).replace('.',',')+' KB':(b/1048576).toFixed(1).replace('.',',')+' MB';
+
+/* Número CNJ: máscara + dígito verificador (módulo 97) */
+function cnjValido(s){const m=s.match(/^(\d{7})-(\d{2})\.(\d{4})\.(\d)\.(\d{2})\.(\d{4})$/);if(!m)return null;
+ const r=BigInt(m[1]+m[3]+m[4]+m[5]+m[6]+'00')%97n;const dv=String(98n-r).padStart(2,'0');return {ok:dv===m[2],dv,tjpe:m[4]==='8'&&m[5]==='17'};}
+$('cnj').addEventListener('input',()=>{let d=$('cnj').value.replace(/\D/g,'').slice(0,20),o='';
+ const cut=[7,9,13,14,16],sep=['-','.','.','.','.'];
+ for(let i=0;i<d.length;i++){const k=cut.indexOf(i);if(k>=0)o+=sep[k];o+=d[i];}
+ $('cnj').value=o;check();});
+function cnjEstado(){const v=$('cnj').value,i=$('cnj'),m=$('cnjMsg');i.className='inp';m.className='msg';
+ if(!v){m.textContent='Formato CNJ. O dígito verificador é conferido na hora.';return 'vazio';}
+ const r=cnjValido(v);
+ if(!r){m.textContent='Continue digitando: faltam números.';return 'incompleto';}
+ if(!r.ok){i.classList.add('bad');m.classList.add('bad');m.textContent='Dígito verificador inválido (o correto seria '+r.dv+').';return 'invalido';}
+ if(!r.tjpe){i.classList.add('bad');m.classList.add('bad');m.textContent='Número válido, mas não é do TJPE (segmento 8, tribunal 17).';return 'outro';}
+ i.classList.add('good');m.classList.add('good');m.textContent='✓ Número de processo válido do TJPE.';return 'ok';}
+function check(){const e=cnjEstado();$('go').disabled=!arquivo||e==='incompleto';}
+$('go').onclick=()=>{const e=cnjEstado();start(e==='invalido'||e==='outro'?'cnj':'ok',arquivo,$('cnj').value||null);};
+
+/* Cenários */
+const C={
+ ok:{cls:'ok',st:'APROVADO',p:'Procuração em conformidade com as exigências do TJPE.',file:'procuracao_maria_silva.pdf',
+  dados:[['Outorgante','Maria Silva Santos'],['CPF','529.982.247-25'],['Advogado','Dr. Carlos E. de Albuquerque'],['OAB','45.678/PE'],['Validade','Indeterminada'],['Assinatura','Digital (Gov.br)']],
+  regras:[['ok','Documento legível'],['ok','Poderes para o foro (ad judicia)'],['ok','CPF do outorgante válido'],['ok','Advogado com OAB informada'],['ok','Procuração dentro da validade'],['ok','Assinatura presente']]},
+ no:{cls:'no',st:'REPROVADO',p:'Encontramos um problema na procuração.',file:'procuracao_joao_lima.pdf',
+  why:['O QUE CORRIGIR','A procuração <b>venceu em 15/03/2023</b>. Envie uma nova procuração dentro do prazo de validade.'],
+  dados:[['Outorgante','João Pereira Lima'],['Advogado','Dr. Lucas Martins Bezerra'],['OAB','32.100/PE'],['Data de outorga','15/03/2022'],['Validade','15/03/2023 · vencida',1]],
+  regras:[['ok','Documento legível'],['ok','Poderes para o foro (ad judicia)'],['ok','Advogado com OAB informada'],['no','Procuração dentro da validade']]},
+ rev:{cls:'rev',st:'REVISÃO MANUAL',p:'Encaminhado para um servidor da secretaria.',file:'foto_procuracao.jpg',
+  why:['POR QUÊ','O documento apresenta <b>baixa legibilidade</b>, corte ou borrões que impedem a leitura segura do conteúdo. Na dúvida, o sistema não decide sozinho.'],
+  dados:[['Iluminação','Boa, sem sombras'],['Enquadramento','Documento inteiro'],['Foco','Texto nítido']],dt:'DICA PARA A PRÓXIMA FOTO',
+  regras:[['rv','Documento legível'],['rv','Demais regras aguardam conferência humana']]},
+ cnj:{cls:'no',st:'REPROVADO',p:'Encontramos um problema nos dados informados.',
+  why:['O QUE CORRIGIR','O <b>número do processo</b> informado não passou na conferência do dígito verificador (padrão CNJ) ou não pertence ao TJPE. Confira o número e envie novamente.'],
+  regras:[['ok','Arquivo recebido'],['no','Número do processo válido no TJPE']]}
+};
+const ICO={ok:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+ no:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+ rev:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'};
+
+let timer=null;
+function start(cen,f,cnj){
+ const nome=f?f.name:C[cen].file;
+ go('analise');$('aName').textContent=nome;
+ const lis=[...$('aSteps').children];let i=0;
+ lis.forEach((li,k)=>{li.className='';li.querySelector('.d').textContent=k+1;});
+ $('aBar').style.width='0';clearInterval(timer);
+ const tick=()=>{if(i>0){lis[i-1].className='ok';lis[i-1].querySelector('.d').textContent='✓';}
+  if(i<lis.length){lis[i].className='at';$('aBar').style.width=((i+1)/lis.length*100)+'%';i++;}
+  else{clearInterval(timer);setTimeout(()=>showRes(cen,nome,f,cnj),250);}};
+ tick();timer=setInterval(tick,650);
+}
+function showRes(cen,nome,f,cnj){
+ const c=C[cen];let h=`<div class="res r-${c.cls}"><div class="ico">${ICO[c.cls]}</div><div class="st">${c.st}</div><p>${c.p}</p></div>`;
+ if(c.why)h+=`<div class="why ${c.cls==='rev'?'r':''}"><div class="ct">${c.why[0]}</div>${c.why[1]}</div>`;
+ let dados=c.dados?c.dados.slice():[];
+ if(f){dados=[['Arquivo',nome],['Tamanho',tam(f.size)]];if(cnj)dados.push(['Processo',cnj,cen==='cnj']);}
+ if(dados.length)h+=`<div class="card"><div class="ct">${c.dt||(f?'DOCUMENTO RECEBIDO':'DADOS EXTRAÍDOS')}</div>${dados.map(d=>`<div class="row"><span>${d[0]}</span><b class="${d[2]?'bad':''}">${esc(d[1])}</b></div>`).join('')}</div>`;
+ h+=`<div class="card"><div class="ct">REGRAS CONFERIDAS</div>${c.regras.map(r=>`<div class="rule ${r[0]}"><i>${r[0]==='ok'?'✓':r[0]==='no'?'✕':'?'}</i>${r[1]}</div>`).join('')}</div>`;
+ if(f&&cen==='ok')h+=`<div class="foot">Protótipo: com o seu arquivo, o parecer é simulado. No sistema completo, o OCR lê o documento e as 10 regras são aplicadas ao texto extraído.</div>`;
+ h+=`<div class="two"><button class="btn sec" data-go="validar">Nova validação</button><button class="btn pri" data-go="historico">Ver auditoria</button></div>`;
+ $('resBox').innerHTML=h;go('resultado');
+ const H=hist();H.unshift({n:nome,c:c.cls,st:c.st,t:Date.now(),cen});localStorage.setItem('tjpe_hist',JSON.stringify(H.slice(0,30)));
+ if(f){$('fTroca').click();$('cnj').value='';check();}
+}
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hist=()=>{try{return JSON.parse(localStorage.getItem('tjpe_hist'))||[]}catch(e){return []}};
+function renderHist(){const H=hist();
+ if(!H.length){$('hList').innerHTML='<div class="empty">Nenhuma validação ainda.<br>Faça uma pelo Validador ou pela Demonstração.</div>';return;}
+ const P={ok:'p-ok',no:'p-no',rev:'p-rev'},L={ok:'APROVADO',no:'REPROVADO',rev:'REVISÃO'};
+ $('hList').innerHTML=H.map(x=>{const d=new Date(x.t);return `<div class="hi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a6a2f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span class="t"><span class="n">${esc(x.n)}</span><span class="s">${d.toLocaleDateString('pt-BR')} · ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span></span><span class="pill ${P[x.c]}">${L[x.c]}</span></div>`}).join('');}
+$('limpar').onclick=()=>{localStorage.removeItem('tjpe_hist');renderHist();};
+const h0=location.hash.slice(1);history.replaceState({id:'inicio'},'','#inicio');if(['demo','validar','historico'].includes(h0))go(h0);
+</script>
+</body>
+</html>
